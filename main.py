@@ -15,11 +15,17 @@ def ana(txt):
     snc = len(sns)
     avg = wdc / max(1, snc)
     rdm = wdc / 200
-    
-    # Stats table
+    wrd = sum(len(w) for w in wds) / max(1, wdc)  # avg word length
+    syl = sum(max(1, len(re.findall(r'[aeiouy]+', w.lower()))) for w in wds)  # rough syllable count
+    fre = 206.835 - 1.015 * avg - 84.6 * (syl / max(1, wdc))  # Flesch Reading Ease
+    fkg = 0.39 * avg + 11.8 * (syl / max(1, wdc)) - 15.59  # Flesch-Kincaid Grade
+
+    # Add to stats dataframe
     st = pd.DataFrame({
-        '📊 Metric': ['Characters', 'Words', 'Sentences', 'Avg Words/Sentence', 'Reading Time (min)'],
-        '📈 Value': [chs, wdc, snc, f'{avg:.1f}', f'{rdm:.1f}']
+        '📊 Metric': ['Characters', 'Words', 'Sentences', 'Avg Words/Sentence', 
+                    'Reading Time (min)', 'Readability Score', 'Grade Level'],
+        '📈 Value': [chs, wdc, snc, f'{avg:.1f}', f'{rdm:.1f}', 
+                    f'{fre:.1f}', f'{fkg:.1f}']
     })
     
     # Word frequency (1-grams)
